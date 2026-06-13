@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WHITE RABBIT PROTOCOL | KELINCI PUTIH</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Source+Code+Pro:wght@400;700&family=Plus+Jakarta+Sans:wght@300;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --cyan: #00f3ff;
+            --pink: #ff00ff;
+            --white: #ffffff;
+            --viz-intensity: 1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            /* Penting: Ruang di atas & bawah agar foto melayang aman */
+            padding: 140px 0; 
+        }
+
+        /* 1. LAYER EFEK GLOBAL */
+        #cursor-aura {
+            position: fixed;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translate(-50%, -50%);
+        }
+
+        .glow-back {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(var(--viz-intensity));
+            width: 70vw; height: 70vh;
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.4), transparent 70%);
+            z-index: -3;
+            pointer-events: none;
+            transition: transform 0.1s;
+        }
+
+        #rainCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: -2;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        /* 2. UNLOCK SCREEN (HECKING MODE) */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: 1s ease;
+        }
+
+        .pfp-intro-box {
+            width: 160px; height: 160px;
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .pfp-intro-box img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border: 2px solid var(--cyan);
+            border-radius: 20px;
+            animation: glitchEffect 0.3s infinite;
+        }
+
+        @keyframes glitchEffect {
+            0% { transform: translate(1px, 1px) rotate(0.5deg); }
+            50% { transform: translate(-1px, -1px) rotate(-0.5deg); filter: hue-rotate(90deg); }
+            100% { transform: translate(0, 0); }
+        }
+
+        .hacking-text {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 11px;
+            color: var(--cyan);
+            width: 300px; height: 80px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .btn-unlock {
+            background: var(--cyan);
+            color: #000;
+            padding: 20px 40px;
+            font-family: 'Orbitron';
+            font-weight: 900;
+            border: none;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+            cursor: none;
+            box-shadow: 0 0 20px var(--cyan);
+            transition: 0.3s;
+        }
+
+        .btn-unlock:hover { transform: scale(1.1); box-shadow: 0 0 40px var(--cyan); }
+
+        /* 3. CARD UTAMA (ANTAR MUKA KELINCI PUTIH) */
+        .card-main {
+            position: relative;
+            width: 90%;
+            max-width: 440px;
+            background: rgba(8, 8, 12, 0.9);
+            backdrop-filter: blur(30px);
+            border-radius: 40px;
+            padding: 100px 30px 45px;
+            text-align: center;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.9);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            /* PENTING: overflow visible agar foto atas tidak kepotong pagar card */
+            overflow: visible; 
+        }
+
+        /* FOTO MELAYANG PRESISI */
+        .avatar-melayang {
+            position: absolute;
+            top: -75px; 
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px; height: 150px;
+            z-index: 100;
+        }
+
+        .avatar-glow {
+            width: 100%; height: 100%;
+            padding: 5px;
+            background: var(--white);
+            border-radius: 50%;
+            box-shadow: 0 0 40px var(--cyan);
+            animation: borderBeat 3s infinite alternate;
+        }
+
+        @keyframes borderBeat {
+            from { box-shadow: 0 0 20px var(--cyan); }
+            to { box-shadow: 0 0 50px var(--pink); }
+        }
+
+        .avatar-glow img {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            border: 5px solid #000;
+            object-fit: cover;
+        }
+
+        /* AREA NAMA & KELINCI REALISTIS */
+        .identity-area { position: relative; margin-bottom: 5px; padding: 15px 0; }
+        
+        h1 { 
+            font-family: 'Orbitron', sans-serif; font-size: 28px; 
+            letter-spacing: 5px; text-shadow: 0 0 15px #fff; 
+        }
+
+        .rabbit-3d { 
+            position: absolute; font-size: 26px; 
+            top: 50%; left: 50%;
+            pointer-events: none;
+            filter: drop-shadow(0 0 10px white);
+        }
+
+        .rabbit-1 { animation: rabbitOrbit 5s infinite linear; }
+        .rabbit-2 { animation: rabbitOrbit 7s infinite linear reverse; }
+
+        @keyframes rabbitOrbit {
+            0% { transform: rotateY(0deg) translateX(130px) translateY(0) scale(1); z-index: 200; opacity: 1; }
+            25% { translateY: -20px; }
+            50% { transform: rotateY(180deg) translateX(130px) translateY(0) scale(0.6); z-index: -1; opacity: 0.3; }
+            100% { transform: rotateY(360deg) translateX(130px) translateY(0) scale(1); z-index: 200; }
+        }
+
+        /* 4. EFEK HALAMAN BUKU */
+        .book-section { perspective: 1000px; margin: 30px 0; }
+
+        .book-page {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 30px;
+            border-left: 5px solid #fff;
+            min-height: 150px;
+            display: flex;
+            align-items: center; justify-content: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: left;
+        }
+
+        .page-flip { transform: rotateY(-90deg); opacity: 0; }
+
+        .btn-page {
+            background: #fff; color: #000; border: none; padding: 12px 30px;
+            border-radius: 30px; font-family: 'Orbitron'; font-weight: 900;
+            font-size: 10px; cursor: none; margin-bottom: 30px; transition: 0.3s;
+        }
+
+        .btn-page:hover { background: var(--cyan); box-shadow: 0 0 30px var(--cyan); }
+
+        /* BUTTONS LIST */
+        .link-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .link-item {
+            text-decoration: none; padding: 18px;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            color: #fff; border-radius: 20px; font-family: 'Orbitron'; font-size: 11px;
+            font-weight: 800; display: flex; align-items: center; justify-content: center;
+            gap: 15px; transition: 0.3s;
+        }
+
+        .link-item:hover { transform: scale(1.05); }
+        .wa-btn:hover { border-color: #25d366; color: #25d366; box-shadow: 0 0 20px #25d366; }
+        .tk-btn:hover { border-color: #fff; box-shadow: 0 0 20px #fff; }
+        .tg-btn:hover { border-color: #229ed9; color: #229ed9; box-shadow: 0 0 20px #229ed9; }
+    </style>
+</head>
+<body>
+
+    <div id="cursor-aura"></div>
+    <div class="glow-back" id="backglow"></div>
+    <canvas id="rainCanvas"></canvas>
+
+    <!-- HACKER INTRO -->
+    <div id="intro-overlay">
+        <div class="pfp-intro-box">
+            <!-- FOTO ANDA DI INTRO -->
+            <img src="https://files.catbox.moe/0iik0g.jpg" alt="Locked Account">
+        </div>
+        <h2 style="font-family: 'Orbitron'; margin-bottom: 5px;">SECURITY_BREACHED</h2>
+        <div class="hacking-text" id="terminal"></div>
+        <button class="btn-unlock" onclick="unlockSystem()">BYPASS SECURITY ACCESS</button>
+        <p style="margin-top: 15px; font-size: 9px; opacity: 0.5;">PREPARING K.P ENCRYPTION...</p>
+    </div>
+
+    <!-- MAIN INTERFACE -->
+    <div class="card-main">
+        <div class="avatar-melayang">
+            <div class="avatar-glow">
+                <!-- FOTO ANDA DI CARD -->
+                <img src="https://files.catbox.moe/0iik0g.jpg" alt="Profile Image">
+            </div>
+        </div>
+
+        <div class="identity-area">
+            <span class="rabbit-3d rabbit-1">🐇</span>
+            <span class="rabbit-3d rabbit-2">🐇</span>
+            <h1>KELINCI PUTIH</h1>
+            <p style="font-size: 10px; color: var(--cyan); letter-spacing: 5px; margin-top: 5px;">DIVINE_MOTIVATOR.v10</p>
+        </div>
+
+        <div class="book-section">
+            <div class="book-page" id="book-container">
+                <p id="quote-text" style="font-style: italic; color: #efefef; line-height: 1.8;">
+                    "Kesucian jadi syarat mutlak buat wanita, tapi kekotoran laki-laki dianggap biasa saja. Standar ganda begini, sama saja mengumpulkan dosa secara berjamaah."
+                </p>
+            </div>
+        </div>
+
+        <button class="btn-page" onclick="nextPage()">BUKA HALAMAN BARU <i class="fa-solid fa-book-open"></i></button>
+
+        <div class="link-list">
+            <a href="https://wa.me/6282243158324" class="link-item wa-btn"><i class="fa-brands fa-whatsapp" style="font-size: 18px;"></i> WHATSAPP</a>
+            <a href="https://tiktok.com/@tengilnipah" class="link-item tk-btn"><i class="fa-brands fa-tiktok" style="font-size: 18px;"></i> TIKTOK</a>
+            <a href="https://t.me/Ddqgmoy18" class="link-item tg-btn"><i class="fa-brands fa-telegram" style="font-size: 18px;"></i> TELEGRAM</a>
+        </div>
+
+        <p style="margin-top: 45px; font-size: 8px; letter-spacing: 4px; color: cyan; opacity: 0.4;">VERIFIED PROTOCOL SYSTEM [ONLINE]</p>
+    </div>
+
+    <!-- AUDIO PLAYER -->
+    <audio id="bg-audio" loop>
+        <source src="https://files.catbox.moe/ydicoi.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // 1. DATA MOTIVASI
+        const listMotivasi = [
+            "Kesucian jadi syarat mutlak buat wanita, tapi kekotoran laki-laki dianggap biasa saja. Standar ganda begini, sama saja mengumpulkan dosa secara berjamaah.",
+            "Laki-laki hebat bukan dia yang mampu merusak, tapi dia yang mampu menjaga tanpa syarat kepada yang dicintainya.",
+            "Kebenaran seringkali pahit, tapi kemunafikan adalah racun manis yang pelan-pelan membunuh jati dirimu.",
+            "Jadilah murni. Putih bukan karena bersih dari sejarah kusam, tapi karena komitmen membasuh noda di masa depan.",
+            "Standar ganda adalah kecacatan logika masyarakat kita. Bersuara lah walau duniamu sunyi.",
+            "Hormat bukan dicari, tapi dibentuk. Nilaimu tidak bergantung pada mata manusia, tapi pada kejujuran jiwamu."
+        ];
+
+        // 2. TERMINAL TEKS HACKER
+        const codeLines = [
+            "> Cracking vault_ID: K.P.001...",
+            "> Searching metadata: WHITE RABBIT",
+            "> Overriding Standard_Ganda.rules...",
+            "> Connection secured [128-bit]",
+            "> UNLOCKING ACCESS GRANTED!"
+        ];
+        let termIdx = 0;
+        function startTerminal() {
+            if(termIdx < codeLines.length) {
+                document.getElementById('terminal').innerHTML += codeLines[termIdx] + "<br>";
+                termIdx++;
+                setTimeout(startTerminal, 500);
+            }
+        }
+        startTerminal();
+
+        // 3. AUDIO VISUALIZER LOGIC
+        let ctxAudio, analyser, src, data;
+        let activeViz = false;
+        let rainIntensity = 1;
+
+        function unlockSystem() {
+            document.getElementById('intro-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-overlay').style.display = 'none';
+                playMusic();
+            }, 800);
+        }
+
+        function playMusic() {
+            const audio = document.getElementById('bg-audio');
+            audio.play();
+
+            if(!activeViz) {
+                ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = ctxAudio.createAnalyser();
+                src = ctxAudio.createMediaElementSource(audio);
+                src.connect(analyser);
+                analyser.connect(ctxAudio.destination);
+                analyser.fftSize = 64;
+                data = new Uint8Array(analyser.frequencyBinCount);
+                activeViz = true;
+                drawViz();
+            }
+        }
+
+        function drawViz() {
+            if(!activeViz) return;
+            requestAnimationFrame(drawViz);
+            analyser.getByteFrequencyData(data);
+            
+            let bass = 0;
+            for(let i=0; i<4; i++) bass += data[i];
+            let level = bass / 4;
+            
+            // Pulse Backglow & Matrix Speed
+            let scale = 1 + (level / 120);
+            document.documentElement.style.setProperty('--viz-intensity', scale);
+            rainIntensity = 1 + (level / 40);
+        }
+
+        // 4. RAIN CANVAS - LEBIH TAJAM
+        const canvas = document.getElementById('rainCanvas');
+        const rCtx = canvas.getContext('2d');
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const words = ["KELINCI PUTIH", "TENGIL NIPAH", "KEBENARAN", "DIVINE"];
+        const fontSize = 13;
+        const columns = Math.floor(canvas.width / 45);
+        const drops = [];
+        for (let x = 0; x < columns; x++) drops[x] = Math.random() * -100;
+
+        function drawMatrix() {
+            rCtx.fillStyle = 'rgba(0, 0, 0, 0.15)'; 
+            rCtx.fillRect(0, 0, canvas.width, canvas.height);
+            rCtx.font = 'bold ' + fontSize + 'px Orbitron';
+            for (let i = 0; i < drops.length; i++) {
+                const txt = words[Math.floor(Math.random() * words.length)];
+                rCtx.fillStyle = Math.random() > 0.9 ? '#fff' : '#00f3ff';
+                rCtx.fillText(txt, i * (fontSize * 3.5), drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.985) drops[i] = 0;
+                drops[i] += (0.7 * rainIntensity);
+            }
+        }
+        setInterval(drawMatrix, 55);
+
+        // 5. FLIP NEXT
+        let pageIdx = 0;
+        let isTurning = false;
+        function nextPage() {
+            if(isTurning) return;
+            isTurning = true;
+            const container = document.getElementById('book-container');
+            const text = document.getElementById('quote-text');
+            container.classList.add('page-flip');
+            setTimeout(() => {
+                pageIdx = (pageIdx + 1) % listMotivasi.length;
+                text.innerText = listMotivasi[pageIdx];
+                container.classList.remove('page-flip');
+                setTimeout(() => isTurning = false, 600);
+            }, 600);
+        }
+
+        // 6. CURSOR TRAILING
+        document.addEventListener('mousemove', (e) => {
+            document.getElementById('cursor-aura').style.left = e.clientX + 'px';
+            document.getElementById('cursor-aura').style.top = e.clientY + 'px';
+        });
+    </script>
+</body>
+</html>
